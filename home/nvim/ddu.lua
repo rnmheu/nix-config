@@ -54,11 +54,17 @@ autoCmd('FileType', {
     end
 })
 
+-- add ddu keymap
+vim.keymap.set("n", "p", "<Cmd>call ddu#ui#do_action('togglePreview')<CR>")
+-- TODO: ddu をclose したときに、preview もいっしょに close する必要
+-- TODO: preview を表示したときに、表示くずれが発生するので column の指定が必要
+-- TODO: つねに表示させててもいいかも
+
 -- add command
 
 local addCmd = vim.api.nvim_create_user_command
 
-addCmd('DduNodeFiles', function()
+addCmd('DduFiles', function()
     vim.fn["ddu#start"]({
         name = 'node-files',
         sourceOptions = {
