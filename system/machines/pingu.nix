@@ -85,5 +85,10 @@
   # Enable automatic login for the user.
   services.xserver.displayManager.autoLogin.enable = true;
   services.xserver.displayManager.autoLogin.user = "sagawao";
-}
+
+  services.udev = {
+    enable = true;
+    extraRules = builtins.readFile ./69-probe-rs.rules;
+  };
+  }
 

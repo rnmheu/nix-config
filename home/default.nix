@@ -33,6 +33,7 @@
       nodejs-slim_20 # for gh copilot
     ] ++ (lib.optionals (useDM) [
       firefox
+      chromium
       alacritty
       alacritty-theme
     ]) ++ (lib.optionals (isWSL) [
