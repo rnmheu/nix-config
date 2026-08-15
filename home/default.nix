@@ -2,12 +2,12 @@
 
 { config, lib, pkgs, ... } : {
   imports = [
-    inputs.nixvim.homeManagerModules.nixvim
+    inputs.nixvim.homeModules.nixvim
     ./alacritty.nix
     ./starship.nix
     ./zellij.nix
     ./zsh.nix
-    ./nvim
+#    ./nvim
   ];
 
   home = {
@@ -28,9 +28,9 @@
       xclip
       direnv
       go-task
-      skk-dicts # for skkeleton
+#      skk-dicts # for skkeleton
       deno # for denops.vim
-      nodejs-slim_20 # for gh copilot
+#      nodejs-slim_20 # for gh copilot
     ] ++ (lib.optionals (useDM) [
       firefox
       chromium
@@ -55,7 +55,7 @@
   };
   
   # themes
-  catppuccin.flavour = "latte";
+ # catppuccin.flavour = "latte";
   gtk = (if (!isWSL) then {
     enable = true;
     theme = {
@@ -95,7 +95,7 @@
     config = {
       # theme = "Solarized (light)";
     };
-    catppuccin.enable = true;
+ #   catppuccin.enable = true;
   };
 
   programs.eza = {

@@ -9,16 +9,14 @@
   ];
 
   programs.nixvim = {
-    enable = true;
-    colorschemes.catppuccin = {
-      enable = true;
-      flavour = "latte";
-    };
     options = {
       number = true;
       relativenumber = true;
     };
-
+    colorschemes.catppuccin = {
+      enable = true;
+      flavor = "latte";
+    };
     clipboard = {
       register = "unnamedplus";
     };
@@ -41,26 +39,26 @@
         debounce = 500;
     };
 
-    extraPlugins = with pkgs.vimPlugins; [
-      denops-vim
-      vim-sandwich
-    ];
+#    extraPlugins = with pkgs.vimPlugins; [
+#      denops-vim
+#      vim-sandwich
+#    ];
 
-    extraConfigLua = ''
-        if vim.fn.has("wsl") == 1 then
-		vim.g.clipboard = {
-		  name = "win32yank",
-		  copy = {
-		    ["+"] = "win32yank.exe -i --crlf",
-		    ["*"] = "win32yank.exe -i --crlf",
-		  },
-		  paste = {
-		    ["+"] = "win32yank.exe -o --lf",
-		    ["*"] = "win32yank.exe -o --lf",
-		  },
-		  cache_enabled = 0,
-		}
-	end
-    '';
+#    extraConfigLua = ''
+#        if vim.fn.has("wsl") == 1 then
+#		vim.g.clipboard = {
+#		  name = "win32yank",
+#		  copy = {
+#		    ["+"] = "win32yank.exe -i --crlf",
+#		    ["*"] = "win32yank.exe -i --crlf",
+#		  },
+#		  paste = {
+#		    ["+"] = "win32yank.exe -o --lf",
+#		    ["*"] = "win32yank.exe -o --lf",
+#		  },
+#		  cache_enabled = 0,
+#		}
+#	end
+#    '';
   };
 }
