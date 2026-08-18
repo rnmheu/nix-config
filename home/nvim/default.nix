@@ -5,38 +5,29 @@
     # ./theme.nix
     ./ddc.nix
     ./ddu.nix
-    ./skkeleton.nix
+#    ./skkeleton.nix
   ];
 
   programs.nixvim = {
-    options = {
+    opts = {
       number = true;
       relativenumber = true;
     };
     colorschemes.catppuccin = {
       enable = true;
-      flavor = "latte";
+#      flavour = "latte";
     };
     clipboard = {
       register = "unnamedplus";
     };
 
     plugins.nvim-autopairs.enable = true;
-    plugins.copilot-vim = {
-      enable = true;
-      settings = {
-        filetypes = {
-	  markdown = false;
-	  text = false;
-	};
-      };
-    };
     plugins.indent-blankline = {
         enable = true;
-        extraOptions = {
+        settings = {
           indent.char = "│";
          };
-        debounce = 500;
+#        debounce = 500;
     };
 
 #    extraPlugins = with pkgs.vimPlugins; [

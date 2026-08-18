@@ -7,7 +7,7 @@
     ./starship.nix
     ./zellij.nix
     ./zsh.nix
-#    ./nvim
+    ./nvim
   ];
 
   home = {
@@ -54,8 +54,8 @@
       } else {});
   };
   
-  # themes
- # catppuccin.flavour = "latte";
+ # themes
+  catppuccin.flavor = "latte";
   gtk = (if (!isWSL) then {
     enable = true;
     theme = {
@@ -105,6 +105,7 @@
   };
 
   programs = {
+    nixvim.enable = true;
     ripgrep.enable = true;
     skim.enable = true;
     home-manager.enable = true;
