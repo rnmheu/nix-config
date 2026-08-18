@@ -32,7 +32,7 @@ in nixpkgs.lib.nixosSystem rec {
 	  (import ../home/default.nix {
 	    inherit inputs username useDM isWSL;
           })
-	  catppuccin.homeManagerModules.catppuccin
+	  catppuccin.homeModules.catppuccin
 	];
       }; 
     }
