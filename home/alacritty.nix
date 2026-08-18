@@ -10,7 +10,7 @@
       };
       font.size = 10;
       font.offset.y = 5;
-      import = [ "${pkgs.alacritty-theme}/catppucin_latte.toml" ];
+      import = [ "${pkgs.alacritty-theme}/share/alacritty-theme/catppucin_latte.toml" ];
     };
   };
 }
