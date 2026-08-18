@@ -7,10 +7,10 @@
                 bashls.enable = true;
                 clangd.enable = true;
                 nixd.enable = true;
-                tsserver.enable = true;
+                ts_ls.enable = true;
                 html.enable = true;
 		marksman.enable = true;
-                rust-analyzer = {
+                rust_analyzer = {
                     enable = true;
                     installCargo = true;
                     installRustc = true;

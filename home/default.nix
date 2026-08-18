@@ -55,10 +55,12 @@
   };
   
  # themes
+  catppuccin.autoEnable = true;
   catppuccin.flavor = "latte";
+
   gtk = (if (!isWSL) then {
     enable = true;
-    theme = {
+    gtk4.theme = {
       name = "Catppuccin-Latte";
       package = pkgs.catppuccin-gtk.override {
         accents = ["blue"];
@@ -70,16 +72,18 @@
   } else {});
 
   xdg.configFile = (if (!isWSL) then {
-    "gtk-4.0/assets".source = "${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/assets";
-    "gtk-4.0/gtk.css".source = "${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk.css";
-    "gtk-4.0/gtk-dark.css".source = "${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk-dark.css"; 
+    "gtk-4.0/assets".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/assets";
+    "gtk-4.0/gtk.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk.css";
+    "gtk-4.0/gtk-dark.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk-dark.css"; 
   } else {});
 
   programs.git = {
     enable = true;
-    userName = "rn sagawa";
-    userEmail = "heutronica@gmail.com";
-    extraConfig = {
+    settings = {
+      user = {
+        email = "rnm@nekraph.com";
+        name = "rn matsumoto";
+      };
       init.defaultBranch = "main";
     };
   };
@@ -92,16 +96,16 @@
 
   programs.bat = {
     enable = true;
-    config = {
-      # theme = "Solarized (light)";
-    };
- #   catppuccin.enable = true;
   };
 
   programs.eza = {
     enable = true;
     enableZshIntegration = true;
-    icons = true;
+    icons = "auto";
+  };
+
+  programs.firefox = {
+    enable = useDM;
   };
 
   programs = {
@@ -109,7 +113,6 @@
     ripgrep.enable = true;
     skim.enable = true;
     home-manager.enable = true;
-    firefox.enable = useDM;
   };
 
 }
