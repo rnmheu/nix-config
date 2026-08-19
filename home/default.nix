@@ -27,9 +27,8 @@
       direnv
       claude-code
       go-task
-#      skk-dicts # for skkeleton
+      skkDictionaries.l # for skkeleton
       deno # for denops.vim
-#      nodejs-slim_20 # for gh copilot
     ] ++ (lib.optionals (useDM) [
       firefox
       thunderbird
@@ -52,7 +51,7 @@
        };
       } else {});
   };
-  
+
  # themes
   catppuccin.autoEnable = true;
   catppuccin.flavor = "latte";

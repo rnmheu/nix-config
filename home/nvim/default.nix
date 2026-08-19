@@ -5,7 +5,7 @@
     # ./theme.nix
     ./ddc.nix
     ./ddu.nix
-#    ./skkeleton.nix
+    ./skkeleton.nix
   ];
 
   programs.nixvim = {
@@ -30,10 +30,10 @@
 #        debounce = 500;
     };
 
-#    extraPlugins = with pkgs.vimPlugins; [
-#      denops-vim
-#      vim-sandwich
-#    ];
+    extraPlugins = with pkgs.vimPlugins; [
+      denops-vim
+      vim-sandwich
+    ];
 
 #    extraConfigLua = ''
 #        if vim.fn.has("wsl") == 1 then

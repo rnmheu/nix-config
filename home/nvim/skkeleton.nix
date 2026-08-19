@@ -15,15 +15,15 @@ in
             (buildVimPlugin {
                 name = "skkeleton";
                 owner = "vim-skk";
-                rev = "438b9d22d926569db6e6034e0d333edce5f4d4cf";
-                sha256 = "1si9vs48v0fpx13bi417gcj95ncdaxws4q4lf8w7q9xj307wqwwd";
+                rev = "cb6e529dada798929deefd879e32e418dab1c6ac";
+                sha256 = "10xz2wfblm9daqcrvyvp6szixbnvv0qi8ygn53dddkyd9775vmn9";
              })
 	];
 
 	extraConfigLua =
 	  (builtins.readFile ./skkeleton.lua) + ''
 	  vim.fn['skkeleton#config']({
-              globalDictionaries = {'${pkgs.skk-dicts}/share/SKK-JISYO.L'},
+              globalDictionaries = {'${pkgs.skkDictionaries.l}/share/skk/SKK-JISYO.L'},
           })
 	  '';
     };
