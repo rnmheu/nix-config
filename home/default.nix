@@ -25,15 +25,18 @@
       curl
       xclip
       direnv
+      claude-code
       go-task
 #      skk-dicts # for skkeleton
       deno # for denops.vim
 #      nodejs-slim_20 # for gh copilot
     ] ++ (lib.optionals (useDM) [
       firefox
+      thunderbird
       chromium
       alacritty
       alacritty-theme
+      papirus-icon-theme
     ]) ++ (lib.optionals (isWSL) [
       wl-clipboard
     ]);
@@ -55,13 +58,15 @@
   catppuccin.flavor = "latte";
   gtk = (if (!isWSL) then {
     enable = true;
-    gtk4.theme = {
-      name = "Adwaita";
-#      package = pkgs.magnetic-catppuccin-gtk.override {
-##        tweaks = [ "outline" ]; 
-#	shade = "light";
-#      };
-    };
+    gtk4 = {
+      theme = {
+        name = "Adwaita";
+      };
+      iconTheme = {
+        name = "Papirus";
+	package = pkgs.papirus-icon-theme;
+      };
+     };
   } else {});
 
 #  xdg.configFile = (if (!isWSL) then {
@@ -98,6 +103,13 @@
   };
 
   programs.firefox = {
+    enable = useDM;
+  };
+  programs.thunderbird = {
+    enable = useDM;
+  };
+
+  programs.obsidian = {
     enable = useDM;
   };
   programs = {
