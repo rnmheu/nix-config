@@ -20,11 +20,11 @@
       gitui
       zellij
       starship
-      zsh
       bat
-      ripgrep
+#      ripgrep
       skim
       eza
+      curl
       xclip
       direnv
       go-task
@@ -42,8 +42,6 @@
 
     sessionVariables = {
       EDITOR = "nvim";
-      SHELL = "zsh";
-      TERMINAL = "alacritty";
     };
     
     file = (if (useDM) then {
@@ -108,9 +106,16 @@
     enable = useDM;
   };
 
+  programs.zsh = {
+    oh-my-zsh = {
+      enable = true;
+      theme = "minimal";
+      plugins = [ "git" "eza" ];
+    };
+  };
   programs = {
     nixvim.enable = true;
-    ripgrep.enable = true;
+#    ripgrep.enable = true;
     skim.enable = true;
     home-manager.enable = true;
   };

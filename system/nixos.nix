@@ -10,22 +10,15 @@
     };
   };
 
+  programs.zsh.enable = true;
+  
   users.users.${username} = {
     isNormalUser = true;
     home = "/home/${username}";
     extraGroups = [ "networkmanager" "wheel" ];
+
+    shell = pkgs.zsh;
   };
 
-  environment.systemPackages = with pkgs; [
-    git
-    zsh
-    curl
-];
-  environment.variables.EDITOR = "vim";
-
-  programs = {
-    git.enable = true;
-    zsh.enable = true;
-  };
 }
 
