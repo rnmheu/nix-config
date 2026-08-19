@@ -7,8 +7,12 @@
     syntaxHighlighting.enable = true;
     shellAliases = {
     	cat = "bat";
-	ls = "eza";
+#	ls = "eza";
 	grep = "rg";
+    };
+    oh-my-zsh = {
+      enable = true;
+      theme = "cypher";
     };
   };
 }

@@ -4,7 +4,6 @@
   imports = [
     inputs.nixvim.homeModules.nixvim
     ./alacritty.nix
-    ./starship.nix
     ./zellij.nix
     ./zsh.nix
     ./nvim
@@ -19,7 +18,6 @@
       git
       gitui
       zellij
-      starship
       bat
 #      ripgrep
       skim
@@ -55,25 +53,22 @@
  # themes
   catppuccin.autoEnable = true;
   catppuccin.flavor = "latte";
-
   gtk = (if (!isWSL) then {
     enable = true;
     gtk4.theme = {
-      name = "Catppuccin-Latte";
-      package = pkgs.catppuccin-gtk.override {
-        accents = ["blue"];
-	size = "compact";
-	tweaks = [ "rimless" "black" ];
-	variant = "latte";
-      };
+      name = "Adwaita";
+#      package = pkgs.magnetic-catppuccin-gtk.override {
+##        tweaks = [ "outline" ]; 
+#	shade = "light";
+#      };
     };
   } else {});
 
-  xdg.configFile = (if (!isWSL) then {
-    "gtk-4.0/assets".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/assets";
-    "gtk-4.0/gtk.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk.css";
-    "gtk-4.0/gtk-dark.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk-dark.css"; 
-  } else {});
+#  xdg.configFile = (if (!isWSL) then {
+#    "gtk-4.0/assets".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/assets";
+#    "gtk-4.0/gtk.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk.css";
+#    "gtk-4.0/gtk-dark.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk-dark.css"; 
+#  } else {});
 
   programs.git = {
     enable = true;
@@ -104,14 +99,6 @@
 
   programs.firefox = {
     enable = useDM;
-  };
-
-  programs.zsh = {
-    oh-my-zsh = {
-      enable = true;
-      theme = "minimal";
-      plugins = [ "git" "eza" ];
-    };
   };
   programs = {
     nixvim.enable = true;
