@@ -7,6 +7,7 @@
     ./zellij.nix
     ./zsh.nix
     ./nvim
+    ./emacs
   ];
 
   home = {
@@ -17,6 +18,7 @@
     packages = with pkgs; [
       git
       gitui
+      emacs31
       zellij
       bat
       ripgrep
