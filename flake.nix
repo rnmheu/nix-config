@@ -22,7 +22,7 @@
 
   outputs = { self, nixpkgs, home-manager, vscode-server, catppuccin, ... } @inputs:
   let
-    username = "sagawao";
+    username = "rnmheu";
     mkSystem = import ./lib/mksystem.nix {
       inherit nixpkgs inputs username catppuccin;
     };

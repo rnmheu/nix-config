@@ -1,6 +1,6 @@
 # nix-config
 
-sagawao's nix configs
+rnmheu's nix configs
 
 ## using
 ### terminal

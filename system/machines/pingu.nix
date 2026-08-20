@@ -90,7 +90,7 @@
 
   # Enable automatic login for the user.
   services.displayManager.autoLogin.enable = true;
-  services.displayManager.autoLogin.user = "sagawao";
+  services.displayManager.autoLogin.user = "rnmheu";
 
   services.udev = {
     enable = true;

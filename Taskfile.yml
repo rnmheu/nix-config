@@ -15,7 +15,7 @@ tasks:
     # vars:
     #   USERNAME: "{{index .MATCH 0}}"
     cmds:
-      - home-manager switch --flake .#sagawao
+      - home-manager switch --flake .#rnmheu
   up:
     cmds:
       - nix flake update
