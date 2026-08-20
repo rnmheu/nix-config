@@ -1,4 +1,4 @@
-{ useDM ? true, isWSL ? false, inputs, username }:
+{ useDM ? true, isWSL ? false, standalone ? false, inputs, username }:
 
 { config, lib, pkgs, ... } : {
   imports = [
@@ -19,7 +19,7 @@
       gitui
       zellij
       bat
-#      ripgrep
+      ripgrep
       skim
       eza
       curl
@@ -113,9 +113,39 @@
   };
   programs = {
     nixvim.enable = true;
-#    ripgrep.enable = true;
-    skim.enable = true;
+    ripgrep.enable = true;
+    skim = {
+      enable = true;
+      enableZshIntegration = true;
+      defaultCommand = "rg --files --hidden --follow --glob '!.git/*'";
+      fileWidgetCommand = "rg --files --hidden --follow --glob '!.git/*'";
+    };
     home-manager.enable = true;
+  };
+
+  # 非NixOS環境ではnix.gcが使えないため、systemdユーザータイマーで代替する
+  systemd.user.services = lib.optionalAttrs standalone {
+    nix-gc = {
+      Unit.Description = "Nix store garbage collection";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.writeShellScript "nix-gc" ''
+          ${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 30d
+          ${pkgs.nix}/bin/nix-store --optimise
+        ''}";
+      };
+    };
+  };
+
+  systemd.user.timers = lib.optionalAttrs standalone {
+    nix-gc = {
+      Unit.Description = "Weekly Nix store garbage collection";
+      Timer = {
+        OnCalendar = "weekly";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
+    };
   };
 
 }

@@ -30,6 +30,7 @@
       inherit inputs username;
       isWSL = true;
       useDM = false;
+      standalone = true;
     };
   in {
   
