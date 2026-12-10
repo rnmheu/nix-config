@@ -54,17 +54,6 @@ XDG Base Directory を採用しているため、設定しておく。
   (setq use-package-always-ensure t)
 #+end_src
 * init.el
-config.org の読み込み。
-#+begin_src emacs-lisp :tangle no
-  (eval-when-compile
-    (require 'org)
-    (org-babel-tangle-file (expand-file-name "lisp/config.org" user-emacs-directory))
-    (byte-compile-file (expand-file-name "lisp/config.el" user-emacs-directory)))
-
-  (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
-  (require 'config)
-#+end_src
-
 config.org を修正したあと、すぐバイトコンパイルして再起動したいので、関数を定義。
 #+begin_src emacs-lisp :tangle no
   (defun byte-compile-init-file ()
@@ -222,6 +211,8 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
 #+end_src
 *** 折り返し文字の非表示
 #+begin_src emacs-lisp :tangle yes
+  (unless standard-display-table
+    (setq standard-display-table (make-display-table)))
   (set-display-table-slot standard-display-table 'wrap ?\ )
   (set-display-table-slot standard-display-table 0 ?\ ) 
 #+end_src
