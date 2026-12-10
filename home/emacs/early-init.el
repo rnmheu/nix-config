@@ -58,18 +58,7 @@
 (setq package-enable-at-startup nil)
 (package-initialize)
  
-(unless (package-installed-p 'use-package)
-  (package-refresh-contents)
-  (package-install 'use-package))
-
 (eval-when-compile
   (require 'use-package))
 (require 'use-package-ensure)
 (setq use-package-always-ensure t)
-
-(unless (package-installed-p 'quelpa)
-  (with-temp-buffer
-    (url-insert-file-contents "https://raw.githubusercontent.com/quelpa/quelpa/master/quelpa.el")
-    (eval-buffer)
-    (quelpa-self-upgrade))) 
-
