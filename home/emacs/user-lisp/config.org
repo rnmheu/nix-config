@@ -107,16 +107,16 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
 #+begin_src emacs-lisp :tangle yes
   ;; デフォルトフォント設定
   (set-face-attribute 'default nil
-                      :family "UDEV Gothic 35NF"
+                      :family " HackGen35 Console NF"
                       :weight 'regular
                       :height 100)
   ;; 固定幅フォント
   (set-face-attribute 'fixed-pitch nil
-                      :family "UDEV Gothic 35NF"
+                      :family "HackGen35 Console NF"
                       :weight 'regular)
   ;; 可変幅フォント
   (set-face-attribute 'variable-pitch nil
-                      :family "UDEV Gothic 35NF"
+                      :family "HackGen35 Console NF"
                       :weight 'regular)
   ;; 行間設定
   (setq-default line-spacing 0.41)
@@ -129,8 +129,8 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
   (set-face-attribute 'tab-bar nil
                       :height 0.9)
   ;; 日本語フォント設定 
-  (set-fontset-font t 'japanese-jisx0208 "UDEV Gothic 35NF" nil 'prepend)
-  (set-fontset-font t 'japanese-jisx0212 "UDEV Gothic 35NF" nil 'prepend)
+  (set-fontset-font t 'japanese-jisx0208 "HackGen35 Console NF" nil 'prepend)
+  (set-fontset-font t 'japanese-jisx0212 "HackGen35 Console NF" nil 'prepend)
   (set-fontset-font t 'unicode "Noto Emoji" nil 'prepend)
   ;; モード固有の設定
   (add-hook 'org-mode-hook
