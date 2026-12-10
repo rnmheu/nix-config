@@ -1,0 +1,739 @@
+#+TITLE: config.el
+#+OPTIONS: toc:2 num:nil
+#+STARTUP: content
+
+#+BEGIN_SRC emacs-lisp :tangle yes :lexical-binding t
+;; -*- lexical-binding: t -*-
+#+END_SRC
+
+* early-init.el
+** UI
+#+begin_src emacs-lisp :tangle no
+(push '(tool-bar-lines . 0) default-frame-alist)
+(push '(vertical-scroll-bars . nil) default-frame-alist)
+#+end_src
+** 言語設定
+#+begin_src emacs-lisp :tangle no
+(set-language-environment 'Japanese)
+(prefer-coding-system 'utf-8-unix) 
+(setq-default buffer-file-coding-system 'utf-8-unix)
+#+end_src
+
+** ロケール
+#+begin_src emacs-lisp :tangle no
+(setq system-messages-locale "C")
+(setq system-time-locale "C")
+(set-locale-environment "C")
+#+end_src
+** ディレクトリ設定
+XDG Base Directory を採用しているため、設定しておく。
+#+begin_src emacs-lisp :tangle no
+  (setq user-emacs-directory "~/.config/emacs/")
+  (defvar user-emacs-data-directory
+    (expand-file-name "emacs" (or (getenv "XDG_DATA_HOME") "~/.local/share")))
+  (defvar user-emacs-cache-directory
+    (expand-file-name "emacs" (or (getenv "XDG_CACHE_HOME") "~/.cache")))
+#+end_src
+** パッケージ管理
+#+begin_src emacs-lisp :tangle no
+  (require 'package)
+  (setq package-user-dir (expand-file-name "elpa" user-emacs-data-directory))
+  (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+  (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/") t)
+
+  (setq package-enable-at-startup nil)
+  (package-initialize)
+
+  (unless (package-installed-p 'use-package)
+    (package-refresh-contents)
+    (package-install 'use-package))
+
+  (eval-when-compile
+    (require 'use-package))
+  (require 'use-package-ensure)
+  (setq use-package-always-ensure t)
+#+end_src
+* init.el
+config.org の読み込み。
+#+begin_src emacs-lisp :tangle no
+  (eval-when-compile
+    (require 'org)
+    (org-babel-tangle-file (expand-file-name "lisp/config.org" user-emacs-directory))
+    (byte-compile-file (expand-file-name "lisp/config.el" user-emacs-directory)))
+
+  (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+  (require 'config)
+#+end_src
+
+config.org を修正したあと、すぐバイトコンパイルして再起動したいので、関数を定義。
+#+begin_src emacs-lisp :tangle no
+  (defun byte-compile-init-file ()
+    "Byte-compile init.el and restart Emacs."
+    (interactive)
+    (byte-compile-file (concat user-emacs-directory "init.el"))
+    (restart-emacs))
+#+end_src
+
+* config.org
+** UI設定
+*** カラーテーマ
+[[https://protesilaos.com/emacs/modus-themes][modus-themes]] を利用。
+#+begin_src emacs-lisp :tangle yes
+  (require-theme 'modus-themes)
+  (setq modus-themes-bold-constructs t)
+  (setq modus-themes-variable-pitch-ui nil)
+
+  (setq modus-themes-variable-pitch-ui nil)
+  (setq modus-vivendi-deuteranopia-palette-overrides
+        '(bg-inactive "#efefef"))
+  (setq modus-themes-common-palette-overrides
+        '((bg-tab-bar bg-main)
+          (border-mode-line-active bg-inactive)
+          (border-mode-line-inactive bg-main)
+          (bg-mode-line-active bg-inactive)
+          (fg-mode-line-active fg-main)
+          (bg-mode-line-inactive bg-inactive)
+          (fg-mode-line-inactive fg-dim)
+          (fringe bg-main)
+          (fill-column-indicator bg-main)
+          (fg-heading-1 fg-main)
+          (fg-heading-2 fg-main)
+          (fg-heading-3 fg-main)
+          (fg-heading-4 fg-main)
+          (fg-heading-5 fg-main)
+          (prose-done fg-dim)
+          (prose-todo fg-main)
+          (bg-prose-block-contents unspecified)
+          (bg-prose-block-delimiter unspecified)
+     	(bg-fill-column-indicator bg-main)
+     	(fg-fill-column-indicator bg-main)
+     	(bg-indent-guide-face bg-main)
+     	(fg-indent-guide-face bg-active)))
+  (custom-set-faces
+   '(modus-themes-completion-selected ((t (:inherit bold :background "#eee"))) t))
+  (load-theme 'modus-operandi-deuteranopia t)
+  #+end_src
+    
+*** フォント
+#+begin_src emacs-lisp :tangle yes
+  ;; デフォルトフォント設定
+  (set-face-attribute 'default nil
+                      :family "UDEV Gothic 35NF"
+                      :weight 'regular
+                      :height 100)
+  ;; 固定幅フォント
+  (set-face-attribute 'fixed-pitch nil
+                      :family "UDEV Gothic 35NF"
+                      :weight 'regular)
+  ;; 可変幅フォント
+  (set-face-attribute 'variable-pitch nil
+                      :family "UDEV Gothic 35NF"
+                      :weight 'regular)
+  ;; 行間設定
+  (setq-default line-spacing 0.41)
+  ;; ボールド・イタリック設定
+  (set-face-attribute 'bold nil :weight 'bold)
+  (set-face-attribute 'italic nil :slant 'italic)
+  ;; モードライン設定（小さくする）
+  (set-face-attribute 'mode-line nil :height 0.9)
+  ;; タブバー・タブライン設定
+  (set-face-attribute 'tab-bar nil
+                      :height 0.9)
+  ;; 日本語フォント設定 
+  (set-fontset-font t 'japanese-jisx0208 "UDEV Gothic 35NF" nil 'prepend)
+  (set-fontset-font t 'japanese-jisx0212 "UDEV Gothic 35NF" nil 'prepend)
+  (set-fontset-font t 'unicode "Noto Emoji" nil 'prepend)
+  ;; モード固有の設定
+  (add-hook 'org-mode-hook
+            (lambda ()
+              (setq-local line-spacing 0.6)))
+  (add-hook 'markdown-mode-hook
+            (lambda ()
+              (setq-local line-spacing 0.6)))
+#+end_src
+**** IME の設定
+通常時だと未確定時のフォント表示が MS Gothic になっており見栄えが悪い。
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package tr-ime
+    :if (eq system-type 'windows-nt)
+    :config
+    ;; IMEのフォント設定
+    (setq tr-ime-font-face-name "UDEV Gothic 35NF")
+    (setq tr-ime-font-size-on-default nil)
+    (setq tr-ime-font-size-on-scale 1.0)
+    (modify-all-frames-parameters '((ime-font . "UDEV Gothic 35NF-10")))
+    (setq font-use-system-font nil)  	    
+    (setq w32-use-w32-font-dialog nil)
+    ;; tr-imeを有効化
+    (tr-ime-advanced-install)
+    (w32-ime-initialize)
+    ;; IMEの初期状態 
+    (setq w32-ime-buffer-switch-p nil)
+    (setq default-input-method "W32-IME")) 
+#+end_src
+*** モードライン
+#+begin_src emacs-lisp :tangle yes
+    ;; モードラインにメジャーモードのアイコンを表示する関数
+  (defun my-mode-nerd-icon ()
+    "現在のメジャーモードに対応するnerd-iconを返す"
+    (let* ((mode major-mode)
+    	 (icon (nerd-icons-icon-for-mode mode)))
+      (if (symbolp icon)
+    	;; アイコンが見つからない場合のデフォルト
+    	(nerd-icons-octicon "nf-oct-file")
+        icon)))
+    ;; モードラインのフォーマットを変更
+  (setq-default mode-line-format
+    	      '("%e"
+    		mode-line-front-space
+    		;; バッファ名
+    		(:eval (propertize (my-mode-nerd-icon) 'face '(:height 0.9)))
+  		(:eval " | ")
+    		(:eval (propertize "%b" 'face 'bold))
+    		;; バッファ修正状態
+    		(:eval (if (buffer-modified-p) "* " "  "))
+      		(:eval (propertize 
+  			" " 'display 
+  			`((space :align-to (- (+ 2 right right-fringe right-margin),  (string-width " (%d,%d) "))))))
+    		(:eval (format " (%d,%d) " (line-number-at-pos) (current-column)))))
+  (setq-default header-line-format mode-line-format)
+  (setq-default mode-line-format nil)
+#+end_src
+*** mode-line や padding のサイズ
+#+begin_src emacs-lisp :tangle yes
+  (use-package spacious-padding
+    :custom
+    (spacious-padding-widths
+     '( :mode-line-width 0
+        :tab-width 10
+        :fringe-width 0
+        :header-line-width 8
+        :right-divider-width 10
+        :internal-border-width 20))
+    :config
+    (spacious-padding-mode 1))
+#+end_src
+ 
+#+begin_src emacs-lisp :tangle yes
+  (defun my/org-settings ()
+      (toggle-truncate-lines))
+  (add-hook 'org-mode-hook 'my/org-settings)
+#+end_src
+*** 折り返し文字の非表示
+#+begin_src emacs-lisp :tangle yes
+  (set-display-table-slot standard-display-table 'wrap ?\ )
+  (set-display-table-slot standard-display-table 0 ?\ ) 
+#+end_src
+** キーバインド
+*** 基本設定
+meow で vim ライクにしている。
+Vimの操作が好きだけれど、かといって使いこなせているわけでもないので、自分が使う最低限の設定。
+
+#+begin_src emacs-lisp :tangle yes
+    (use-package meow
+      :config
+      (setopt meow-use-clipboard t)
+      (defun meow-setup ()
+        (meow-leader-define-key
+         '("f" . find-file)
+         '("b" . consult-buffer)
+         '("k" . kill-buffer)
+         '("w" . save-buffer)
+         '("d" . meow-kill-whole-line))
+        (meow-normal-define-key
+         '("0" . meow-expand-0)
+         '("9" . meow-expand-9)
+         '("8" . meow-expand-8)
+         '("7" . meow-expand-7)
+         '("6" . meow-expand-6)
+         '("5" . meow-expand-5)
+         '("4" . meow-expand-4)
+         '("3" . meow-expand-3)
+         '("2" . meow-expand-2)
+         '("1" . meow-expand-1)
+         '("j" . meow-next)
+         '("J" . meow-next-expand)
+         '("k" . meow-prev)
+         '("K" . meow-prev-expand)
+         '("h" . meow-left)
+         '("H" . meow-left-expand)
+         '("l" . meow-right)
+         '("L" . meow-right-expand)
+         '("w" . meow-next-word)
+         '("b" . meow-back-word)
+         '("u" . meow-undo)
+         '("v" . consult-line)
+         '("x" . meow-delete)
+         '("d" . meow-kill)
+         '("p" . yank)
+         '("r" . meow-replace)
+         '("i" . meow-insert)
+         '("o" . meow-block)))
+      (meow-setup)
+      (meow-global-mode +1))
+#+end_src
+*** 選択範囲
+一括コメントアウト/コメントイン
+#+begin_src emacs-lisp :tangle yes
+  (define-key global-map (kbd "C-c /") 'comment-or-uncomment-region)
+#+end_src
+*** Emacs の Window が最小化しないように
+うっかり押してしまって最小化することが多いので消している。
+#+begin_src emacs-lisp :tangle yes
+   (global-unset-key (kbd "C-z"))
+#+end_src
+*** org-mode
+#+begin_src emacs-lisp :tangle yes
+  (with-eval-after-load "org"
+    (define-key org-mode-map (kbd "M-<up>") 'org-metaup)
+    (define-key org-mode-map (kbd "M-<down>") 'org-metadown)
+    (define-key org-mode-map (kbd "M-<left>") 'org-metaleft)
+    (define-key org-mode-map (kbd "M-<right>") 'org-metaright)
+    
+    (define-key org-mode-map (kbd "M-S-<up>") 'org-shiftmetaup)
+    (define-key org-mode-map (kbd "M-S-<down>") 'org-shiftmetadown)
+    (define-key org-mode-map (kbd "M-S-<left>") 'org-shiftmetaleft)
+    (define-key org-mode-map (kbd "M-S-<right>") 'org-shiftmetaright)
+
+    ;; 展開レベルを切り替えるキーバインド
+    (define-key org-mode-map (kbd "C-c 1") (lambda () (interactive) (org-content 1)))
+    (define-key org-mode-map (kbd "C-c 2") (lambda () (interactive) (org-content 2)))
+    (define-key org-mode-map (kbd "C-c 3") (lambda () (interactive) (org-content 3)))
+    (define-key org-mode-map (kbd "C-c 0") 'org-overview)  ;; 全て折りたたむ
+    (define-key org-mode-map (kbd "C-c a") 'org-show-all))  ;; 全て展開
+  #+end_src
+** 入力支援
+*** 補完フレームワーク
+Cape + Corfu
+#+begin_src emacs-lisp :tangle yes
+  (use-package cape
+    :config
+    (setq cape-dabbrev-check-other-buffers nil)
+    :hook
+    (prog-mode . (lambda ()
+                   (add-to-list 'completion-at-point-functions
+                               #'cape-dabbrev)
+                   (add-to-list 'completion-at-point-functions
+                               #'cape-file)))
+    (org-mode . (lambda ()
+                  (remove-hook 'completion-at-point-functions
+                               #'cape-dabbrev)))
+    (text-mode . (lambda ()
+                   (remove-hook 'completion-at-point-functions
+                                #'cape-dabbrev))))
+
+  (use-package corfu
+    :custom (
+              (corfu-auto t)
+              (corfu-auto-delay 1)
+              (corfu-auto-prefix 1)
+              (corfu-cycle t)
+              (tab-always-indent 'complete))
+    :bind ( nil
+            :map corfu-map
+            ("TAB" . corfu-insert)
+            ("<tab>" . corfu-insert)
+            ("RET" . nil)
+            ("<return>" . nil))
+    :init
+    (global-corfu-mode +1))
+
+  (use-package nerd-icons-corfu
+    :config
+    (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
+#+end_src
+
+*** ドキュメント表示
+#+begin_src emacs-lisp :tangle yes
+  (use-package eldoc-box
+    :hook (eglot-managed-mode . eldoc-box-hover-at-point-mode)
+    :custom
+    (eldoc-box-only-multi-line nil)
+    (eldoc-box-fringe-use-same-bg nil)
+    (eldoc-box-max-pixel-height 200))
+#+end_src
+*** スニペット
+#+begin_src emacs-lisp :tangle yes
+  (use-package tempel
+    :bind (("M--" . tempel-complete)
+            ("M-=" . tempel-insert)
+            (:map tempel-map
+                 ("M-l" . tempel-next)
+                 ("M-h" . tempel-previous)))
+    :config
+    (defun tempel-setup-capf ()
+          (setq-local completion-at-point-functions
+                  (cons #'tempel-expand
+                    completion-at-point-functions)))
+    :hook
+    ((conf-mode prog-mode text-mode) . tempel-setup-capf))
+
+  (use-package tempel-collection)
+#+end_src
+*** かっこの補完
+smartparens。
+とりあえず公式の Getting Started に載っている設定だけ。
+#+begin_src emacs-lisp :tangle yes
+  (use-package smartparens
+    :ensure smartparens  ;; install the package
+    :hook (prog-mode text-mode markdown-mode) ;; add `smartparens-mode` to these hooks
+    :config
+    ;; load default config
+    (require 'smartparens-config))
+#+end_src
+*** ターミナル
+#+begin_src emacs-lisp :tangle yes
+    (use-package eshell 
+      :bind (("C-c e" . eshell))
+      :config
+      (setq eshell-history-size 10000
+    	eshell-hist-ignoredups t))
+    (add-to-list 'display-buffer-alist
+               '("\\*eshell\\*"
+                 (display-buffer-at-bottom)
+                 (window-height . 15)))
+
+  (defun my/project-eshell ()
+    "プロジェクトルートでeshellを開く"
+    (interactive)
+    (let ((default-directory (project-root (project-current))))
+      (eshell t)))
+
+  (global-set-key (kbd "C-x p e") 'my/project-eshell)
+#+end_src
+** プロジェクトとワークスペース
+プロジェクトとは、関連するファイル群を一つの単位として扱うまとまりのことを指します。基本的に、`.git`,`Makefile`などをファイルをプロジェクトの起点としています。
+
+プロジェクト内の操作を行うのがEmacs標準の`project.el`、`projectile`になります。プロジェクト内に限定したファイル検索、grep/ag検索、コンパイルやテストの実行を提供します。また、プロジェクト間の切り替えも行うことができます。
+
+また、プロジェクトごとのワークスペースを提供するものに`perspective.el`があります。Emacs標準の`Tab-bar-mode`を拡張してプロジェクトごとの作業空間を作ることもできます。これらはバッファーをグループ化したり、ウィンドウレイアウトを保存しておくことができます。
+
+デフォルトのパッケージに足りない機能を付け足していくのが好みなため、プロジェクト関連の操作を`project.el`、ワークスペースには`tab-bar-mode`を使います。
+
+*** プロジェクト管理
+#+begin_src emacs-lisp :tangle yes
+  (require 'project)
+#+end_src
+
+*** サイドメニュー
+#+begin_src emacs-lisp :tangle yes
+  (use-package treemacs
+    :custom
+    (treemacs-width 20)
+    (treemacs-is-never-other-window t)
+    (treemacs-text-scale -1)
+    (treemacs-persist-file (expand-file-name "treemacs-persist" user-emacs-cache-directory))
+    (treemacs-last-error-persist-file (expand-file-name "treemacs-persist-at-last-error"))
+    :config
+    (treemacs-project-follow-mode t))
+
+  (use-package treemacs-nerd-icons
+    :after (nerd-icons treemacs)
+    :config
+    (treemacs-load-theme "nerd-icons"))
+#+end_src
+*** ワークスペース管理
+#+begin_src emacs-lisp :tangle yes
+  (tab-bar-mode 1)
+  (setq tab-bar-new-tab-choice "*scratch*")
+  (setq tab-bar-show 1) 
+
+  ;; レイアウト関数
+  (defun my/coding-layout ()
+    "左にTreemacs、右上にコード、右下にeshell"
+    (interactive)
+    (delete-other-windows)
+    (when (require 'treemacs nil t)
+      (treemacs))
+    (other-window 1)
+    (eshell))
+
+  (defun my/document-layout ()
+    "ドキュメント用2ペインレイアウト"
+    (delete-other-windows)
+    (split-window-horizontally))
+
+  ;; レイアウト適用コマンド
+  (defun my/apply-layout ()
+    "プロジェクトタイプに基づいてレイアウトを適用"
+    (interactive)
+    (let ((type (completing-read "Layout type: " 
+                                '("coding" "document") 
+                                nil t)))
+      (pcase type
+        ("coding" (my/coding-layout))
+        ("document" (my/document-layout)))
+      ;; タブ名にタイプを反映
+      (when (bound-and-true-p tab-bar-mode)
+        (let ((project-name (if (project-current)
+                               (file-name-nondirectory 
+                                (directory-file-name 
+                                 (project-root (project-current))))
+                             "no-project")))
+          (tab-bar-rename-tab 
+           (format "%s [%s]" project-name type))))))
+
+  (global-set-key (kbd "C-c l") 'my/apply-layout)
+#+end_src
+** Tramp-mode
+NixOSなど、ANSIエスケープシーケンスを用いてシェルの出力に色をつけている場合がある。
+tramp-modeではこのエスケープシーケンスを正しく処理できない場合があるので、対応をいれる。
+
+また、Windows環境でEmacsを使っている場合、/ssh:だとtramp-modeがハングするので、デフォルトをsshxにしておく。
+#+begin_src emacs-lisp :tangle yes
+  (with-eval-after-load 'tramp
+        (setq tramp-shell-prompt-pattern
+      	  "\\(?:^\\|\r\\)[^]#$%>\n]*#?[]#$%>].* *\\(^[\\[[0-9;]*[a-zA-Z] *\\)*"))
+  (setq tramp-default-method "sshx")
+  #+end_src
+** 開発環境
+*** エディタ設定
+コーディングスタイル統一のため。
+#+begin_src emacs-lisp :tangle yes
+  (use-package editorconfig
+    :custom
+    (editorconfig-mode 1))
+#+end_src
+*** 開発ツール
+#+begin_src emacs-lisp :tangle yes
+#+end_src
+*** LSP
+現在入れている言語サーバーの一覧
+- TypeScript(typescript-language-server)
+- Deno(built-in)
+- OpenScad(openscad-lsp)
+- Markdown(marksman)
+**** LSP frontend
+#+begin_src emacs-lisp :tangle yes
+    (use-package eglot
+      :ensure nil
+      :hook (
+             (typescript-mode . eglot-ensure)
+             (scad-mode . eglot-ensure)
+             (markdown-mode . eglot-ensure))
+      :config
+      ;; for Deno and Node Project
+      ;; https://github.com/joaotavora/eglot/discussions/999
+      (defun deno-project-p ()
+        "Predicate for determining if the open project is a Deno one."
+        (when-let ((project (project-current))
+                    (root (project-root project)))
+          (file-exists-p (expand-file-name "deno.json" root))))
+      (eval-and-compile
+        (defclass eglot-deno (eglot-lsp-server)
+  	()
+          :documentation "A custom class for deno lsp."))
+      (cl-defmethod eglot-initialization-options ((server eglot-deno))
+        "Passes through required deno initialization options"
+        (list :enable t
+              :lint t))
+
+      (defun es-server-program (_)
+        "Decide which server to use for ECMA Script based on project characteristics."
+        (if (deno-project-p)
+          '(eglot-deno "deno" "lsp")
+          '("typescript-language-server" "--stdio")))
+
+      (add-to-list 'eglot-server-programs
+        '(scad-mode . ("openscad-lsp" "--stdio")))
+      (add-to-list 'eglot-server-programs
+        '((js-mode typescript-mode) . es-server-program))
+      (add-to-list 'eglot-server-programs
+        '(markdown-mode . ("marksman")))
+      :custom
+      (eglot-autoshutdown t)
+      (eglot-confirm-server-initiated-edits nil))
+
+    (add-hook 'emacs-lisp-mode-hook
+              (lambda ()
+                (add-hook 'completion-at-point-functions
+                         #'elisp-completion-at-point nil t)))
+    (add-hook 'org-mode-hook
+              (lambda ()
+                (add-hook 'completion-at-point-functions
+                         #'pcomplete-completions-at-point nil t)))
+#+end_src
+
+tramp-modeのときegrotがLanguage Serverを見つけられないという問題があります。
+そのためにパスを通しておきます。
+#+begin_src emacs-lisp :tangle yes
+  (with-eval-after-load "tramp"
+    (add-to-list 'tramp-remote-path "/run/current-system/sw/bin/deno")
+    (add-to-list 'tramp-remote-path "/run/current-system/sw/bin/typescript-language-server"))
+#+end_src
+**** 言語サーバー
+#+begin_src emacs-lisp :tangle yes
+  (use-package typescript-mode
+    :mode "\\.tsx?\\'"
+    :custom
+    (typescript-indent-level 2))
+
+  (use-package scad-mode
+    :mode "\\.scad\\'")
+
+  (use-package markdown-mode)
+#+end_src
+*** Gitツール
+#+begin_src emacs-lisp :tangle yes
+  (use-package magit
+    :bind
+    ("C-x g" . magit-status)
+    :custom
+    (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1))
+#+end_src
+** ファイラー
+#+begin_src emacs-lisp :tangle yes
+  (use-package dired
+    :ensure nil
+    :bind
+    ("C-x C-d" . dired-here)
+    :config
+    (setq dired-kill-when-opening-new-dired-buffer t)
+    (defun dired-here ()
+      "Open dired in current directory."
+      (interactive)
+      (dired "."))
+    (ffap-bindings)
+    :hook
+    (dired-mode . dired-hide-details-mode))
+
+  (use-package nerd-icons)
+  (use-package nerd-icons-dired
+    :after (nerd-icons dired)
+    :hook (dired-mode . nerd-icons-dired-mode))
+
+
+#+end_src
+** ファイル編集
+*** grep した内容を一括置換
+#+begin_src emacs-lisp :tangle yes
+  (use-package wgrep)
+#+end_src
+** ミニバッファー拡張
+Emacs の補完システムはいくつかの層に分かれている。
+
+1. 補完ソース：候補データの源泉（コマンドリスト、バッファリスト等）
+2. 操作コマンド：特定の操作のために補完ソースを利用するコマンド（M-x、C-x b等）
+3. フィルタリング：入力に基づいて候補を絞り込む
+4. 表示UI：候補をどう表示するか
+
+1番については基本的にEmacsの標準機能が担っている。CompanyやCorfuなどのパッケージを利用することで、プログラミング言語のコード補完を利用できるようになる。
+
+2番は、例えばバッファリストの中からバッファを選択して開きたい、ファイル内を検索して当該箇所にジャンプしたいなど、なんらかの補完ソースを用いて操作を行うものを指す。デフォルトのM-x、C-x bなどのほか、デフォルトの操作を拡張できるConsultなどがある。
+
+3番は、Emacsの標準機能では前方一致での絞り込みのみが有効となっている。ファジー検索を行いたい場合はOrderlessのようなパッケージがある。
+
+4番だが、Emacsのデフォルトでは候補一覧を水平にならべて表示する。
+好みはあるだろうが、基本的に一覧は垂直にならんでいてほしいため、Verticoを導入する。また、できるだけ視線移動を避けたいため、画面中央にVerticoのウィンドウをvertico-posframeでポップアップ表示させている。
+
+これらの機能を統合することで、Emacsの操作性が上がる。
+
+*** 補完フレームーク
+#+begin_src emacs-lisp :tangle yes
+  (use-package vertico
+    :custom
+    (vertico-count 15)
+    (vertico-cycle t)
+    :init (vertico-mode))
+
+  (use-package vertico-posframe
+    :custom
+    (vertico-posframe-parameters '((left-fringe . 15)				
+  				 (right-fringe . 15)))			
+    (vertico-posframe-poshandler 'posframe-poshandler-frame-center)
+    (vertico-posframe-border-width 1)		
+    (vertico-posframe-width 100)			
+    (vertico-posframe-height 22)			
+     :config
+     (vertico-posframe-mode 1))			
+    #+end_src
+
+*** 検索・コマンド実行
+#+begin_src emacs-lisp :tangle yes
+  (use-package orderless
+    :custom
+    (completion-styles '(orderless)))
+
+ (use-package consult
+  :custom
+  (consult-ripgrep-args
+   "rg --null --line-buffered --color=never --max-columns=1000 --path-separator /
+   --smart-case --no-heading --line-number
+   --hidden --glob !.git/")
+  :bind
+  ("C-c g" . consult-ripgrep)
+  ("C-x b" . consult-buffer)
+  :config
+  (define-key project-prefix-map "p" #'consult-project-buffer)
+  (define-key project-prefix-map "g" #'consult-ripgrep))
+ #+end_src
+
+** コンテキスクション
+** その他
+*** 履歴管理
+#+begin_src emacs-lisp :tangle yes
+  (use-package savehist
+    :custom
+    (savehist-file (expand-file-name "history" user-emacs-data-directory))
+    :init
+    (savehist-mode 1))
+
+  (use-package desktop
+    :ensure nil
+    :init
+    (defvar desktop-dirname (expand-file-name "desktop" user-emacs-data-directory))
+    (unless (file-exists-p desktop-dirname)
+      (make-directory desktop-dirname t))
+    :custom
+    (desktop-save t)
+    (desktop-restore-frames t)
+    (desktop-path (list desktop-dirname))
+    :config
+    (desktop-save-mode 1))
+
+  (use-package recentf
+    :ensure nil
+    :custom
+    (recentf-save-file (expand-file-name "recentf" user-emacs-cache-directory))
+    :config
+    (recentf-mode 1)
+    ;; 起動時、最後に開いていたファイルを開く 
+    (add-hook 'after-init-hook
+              (lambda ()
+                (when (and recentf-list (file-exists-p (car recentf-list)))
+                  (find-file (car recentf-list))))))
+
+#+end_src
+
+*** 自動挿入される設定は custom.el に記載する
+https://qiita.com/javacommons/items/87bebffc4183a48cf070
+#+begin_src emacs-lisp :tangle yes
+  (setq custom-file "custom.el")
+  (condition-case nil
+      (load custom-file)
+      (error nil))
+#+end_src
+*** キャッシュ系ファイルの保存先
+#+begin_src emacs-lisp :tangle yes
+  (setq auto-save-file-name-transforms
+        `((".*" ,(expand-file-name "auto-save/" user-emacs-cache-directory) t)))
+  (setq backup-directory-alist
+        `((".*" . ,(expand-file-name "backup" user-emacs-cache-directory))))
+  (setq auto-save-list-file-prefix
+        (expand-file-name "auto-save-list/.saves-" user-emacs-cache-directory))
+  
+  (setq bookmark-default-file (expand-file-name "bookmarks" user-emacs-data-directory))
+  (setq project-list-file (expand-file-name "projects" user-emacs-data-directory))
+
+  (make-directory (expand-file-name "auto-save" user-emacs-cache-directory) t)
+  (make-directory (expand-file-name "backup" user-emacs-cache-directory) t)
+  (make-directory (file-name-directory auto-save-list-file-prefix) t)
+
+  (setq create-lockfiles nil) 
+#+end_src 
+** スクリプト
+*** Footer
+#+begin_src emacs-lisp :tangle yes
+  (provide 'config)
+#+end_src

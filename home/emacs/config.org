@@ -38,7 +38,7 @@ XDG Base Directory を採用しているため、設定しておく。
 #+begin_src emacs-lisp :tangle no
   (require 'package)
   (setq package-user-dir (expand-file-name "elpa" user-emacs-data-directory))
-  (add-to-list 'package-archives '("melpa" . "https://melpa.org/packags/") t)
+  (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
   (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/") t)
 
   (setq package-enable-at-startup nil)
@@ -58,10 +58,10 @@ config.org の読み込み。
 #+begin_src emacs-lisp :tangle no
   (eval-when-compile
     (require 'org)
-    (org-babel-tangle-file (expand-file-name "config.org" user-emacs-directory))
-    (byte-compile-file (expand-file-name "config.el" user-emacs-directory)))
+    (org-babel-tangle-file (expand-file-name "lisp/config.org" user-emacs-directory))
+    (byte-compile-file (expand-file-name "lisp/config.el" user-emacs-directory)))
 
-  (add-to-list 'load-path user-emacs-directory)
+  (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
   (require 'config)
 #+end_src
 
@@ -83,7 +83,6 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
   (setq modus-themes-bold-constructs t)
   (setq modus-themes-variable-pitch-ui nil)
 
-  (setq modus-themes-bold-constructs t)
   (setq modus-themes-variable-pitch-ui nil)
   (setq modus-vivendi-deuteranopia-palette-overrides
         '(bg-inactive "#efefef"))
@@ -115,40 +114,6 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
   (load-theme 'modus-operandi-deuteranopia t)
   #+end_src
     
-*** 【unused】タブバー
-daily-layoutdでは以下のような見た目にする。
-+----------+--------------------+
-|          |     org-agenda     |
-|   main   +--------------------+
-|          |     journal        |
-+----------+--------------------+
-|           *buffer*            |
-+-------------------------------+
-
-#+begin_src emacs-lisp :tangle no
-  (use-package tab-bar
-    :ensure nil
-    :config
-    (defun my/daily-layout ()
-      (interactive)
-      (delete-other-windows)
-
-      (split-window-below -15)
-      ;;左側
-      (find-file "~/docs/journal")
-      (split-window-right 80)
-      (other-window 1)
-      (split-window-below)
-      (other-window 1))
-    :custom
-    (tab-bar-show 1)
-    (tab-bar-close-button-show nil)
-    (tab-bar-new-button-show nil)
-    :bind
-    (("C-c C-w d" . 'my/daily-layout))
-    :init
-    (tab-bar-mode t))
-#+end_src
 *** フォント
 #+begin_src emacs-lisp :tangle yes
   ;; デフォルトフォント設定
@@ -182,15 +147,9 @@ daily-layoutdでは以下のような見た目にする。
   (add-hook 'org-mode-hook
             (lambda ()
               (setq-local line-spacing 0.6)))
-   (add-hook 'markdown-mode-hook
+  (add-hook 'markdown-mode-hook
             (lambda ()
               (setq-local line-spacing 0.6)))
-
-  (use-package emojify
-    :hook (after-init . global-emojify-mode)
-    :custom
-    (emojify-display-style 'unicode)
-    (emojify-emoji-styles '(unicode)))
 #+end_src
 **** IME の設定
 通常時だと未確定時のフォント表示が MS Gothic になっており見栄えが悪い。
@@ -212,13 +171,6 @@ daily-layoutdでは以下のような見た目にする。
     ;; IMEの初期状態 
     (setq w32-ime-buffer-switch-p nil)
     (setq default-input-method "W32-IME")) 
-#+end_src
-*** インデント [[https://github.com/zk-phi/indent-guide][indent-guide]]
-シンプルで好き。
-#+begin_src emacs-lisp :tangle no
-  (use-package indent-guide
-    :hook
-    (prog-mode . indent-guide-global-mode))
 #+end_src
 *** モードライン
 #+begin_src emacs-lisp :tangle yes
@@ -254,7 +206,7 @@ daily-layoutdでは以下のような見た目にする。
     :custom
     (spacious-padding-widths
      '( :mode-line-width 0
-        :tab-width 0
+        :tab-width 10
         :fringe-width 0
         :header-line-width 8
         :right-divider-width 10
@@ -268,12 +220,6 @@ daily-layoutdでは以下のような見た目にする。
       (toggle-truncate-lines))
   (add-hook 'org-mode-hook 'my/org-settings)
 #+end_src
-*** Olivetti-mode
-#+begin_src emacs-lisp :tangle yes
-  (use-package olivetti
-    :custom
-  (olivetti-body-width 40))
-#+end_src
 *** 折り返し文字の非表示
 #+begin_src emacs-lisp :tangle yes
   (set-display-table-slot standard-display-table 'wrap ?\ )
@@ -282,16 +228,16 @@ daily-layoutdでは以下のような見た目にする。
 ** キーバインド
 *** 基本設定
 meow で vim ライクにしている。
-Vim の操作が好きだけれど、かといって使いこなせているわけでもないので、自分が使う最低限の設定。
+Vimの操作が好きだけれど、かといって使いこなせているわけでもないので、自分が使う最低限の設定。
 
 #+begin_src emacs-lisp :tangle yes
-  (use-package meow 
+    (use-package meow
       :config
       (setopt meow-use-clipboard t)
       (defun meow-setup ()
         (meow-leader-define-key
          '("f" . find-file)
-         '("b" . switch-to-buffer)
+         '("b" . consult-buffer)
          '("k" . kill-buffer)
          '("w" . save-buffer)
          '("d" . meow-kill-whole-line))
@@ -326,9 +272,6 @@ Vim の操作が好きだけれど、かといって使いこなせているわ�
          '("o" . meow-block)))
       (meow-setup)
       (meow-global-mode +1))
-
-  (global-set-key (kbd "M-h") 'previous-buffer)
-  (global-set-key (kbd "M-l") 'next-buffer) 
 #+end_src
 *** 選択範囲
 一括コメントアウト/コメントイン
@@ -360,38 +303,7 @@ Vim の操作が好きだけれど、かといって使いこなせているわ�
     (define-key org-mode-map (kbd "C-c 0") 'org-overview)  ;; 全て折りたたむ
     (define-key org-mode-map (kbd "C-c a") 'org-show-all))  ;; 全て展開
   #+end_src
-** バッファー
-#+begin_src emacs-lisp :tangle yes
-  ;; ibufferをデフォルトのバッファリストとして使用
-  (global-set-key (kbd "C-x C-b") 'ibuffer)
-
-  ;; 削除時の確認を省略
-  (setq ibuffer-expert t)
-
-  ;; バッファをグループ化
-  (setq ibuffer-saved-filter-groups
-        '(("default"
-           ("Org" (mode . org-mode))
-  	 ;;         ("Web" (or (mode . web-mode)
-  	 ;;                    (mode . js2-mode)
-  	 ;;                    (mode . css-mode)))
-           ("Programming" (or (mode . emacs-lisp-mode)
-                             (mode . python-mode)
-                             (mode . ruby-mode)))
-
-           ("Dired" (mode . dired-mode)))
-  ("Emacs" (or (name . "^\\*scratch\\*$")
-               (name . "^\\*Messages\\*$")
-  	     (name . "^\\*Async-native-compile-log\\*$")
-  	     (name . "^\\*Backtrace\\*$")))))
-
-  ;; デフォルトのフィルターグループを適用
-  (add-hook 'ibuffer-mode-hook
-            (lambda ()
-              (ibuffer-switch-to-saved-filter-groups "default")))
-
-#+end_src
-** 補完/入力支援
+** 入力支援
 *** 補完フレームワーク
 Cape + Corfu
 #+begin_src emacs-lisp :tangle yes
@@ -447,7 +359,6 @@ Cape + Corfu
     :bind (("M--" . tempel-complete)
             ("M-=" . tempel-insert)
             (:map tempel-map
-                 ("TAB" . tempel-next)
                  ("M-l" . tempel-next)
                  ("M-h" . tempel-previous)))
     :config
@@ -471,14 +382,111 @@ smartparens。
     ;; load default config
     (require 'smartparens-config))
 #+end_src
-** ターミナル
+*** ターミナル
 #+begin_src emacs-lisp :tangle yes
-  (use-package eshell
-  :bind (("C-c e" . eshell))
-  :config
-  (setq eshell-history-size 10000
-        eshell-hist-ignoredups t))
+    (use-package eshell 
+      :bind (("C-c e" . eshell))
+      :config
+      (setq eshell-history-size 10000
+    	eshell-hist-ignoredups t))
+    (add-to-list 'display-buffer-alist
+               '("\\*eshell\\*"
+                 (display-buffer-at-bottom)
+                 (window-height . 15)))
+
+  (defun my/project-eshell ()
+    "プロジェクトルートでeshellを開く"
+    (interactive)
+    (let ((default-directory (project-root (project-current))))
+      (eshell t)))
+
+  (global-set-key (kbd "C-x p e") 'my/project-eshell)
 #+end_src
+** プロジェクトとワークスペース
+プロジェクトとは、関連するファイル群を一つの単位として扱うまとまりのことを指します。基本的に、`.git`,`Makefile`などをファイルをプロジェクトの起点としています。
+
+プロジェクト内の操作を行うのがEmacs標準の`project.el`、`projectile`になります。プロジェクト内に限定したファイル検索、grep/ag検索、コンパイルやテストの実行を提供します。また、プロジェクト間の切り替えも行うことができます。
+
+また、プロジェクトごとのワークスペースを提供するものに`perspective.el`があります。Emacs標準の`Tab-bar-mode`を拡張してプロジェクトごとの作業空間を作ることもできます。これらはバッファーをグループ化したり、ウィンドウレイアウトを保存しておくことができます。
+
+デフォルトのパッケージに足りない機能を付け足していくのが好みなため、プロジェクト関連の操作を`project.el`、ワークスペースには`tab-bar-mode`を使います。
+
+*** プロジェクト管理
+#+begin_src emacs-lisp :tangle yes
+  (require 'project)
+#+end_src
+
+*** サイドメニュー
+#+begin_src emacs-lisp :tangle yes
+  (use-package treemacs
+    :custom
+    (treemacs-width 20)
+    (treemacs-is-never-other-window t)
+    (treemacs-text-scale -1)
+    (treemacs-persist-file (expand-file-name "treemacs-persist" user-emacs-cache-directory))
+    (treemacs-last-error-persist-file (expand-file-name "treemacs-persist-at-last-error"))
+    :config
+    (treemacs-project-follow-mode t))
+
+  (use-package treemacs-nerd-icons
+    :after (nerd-icons treemacs)
+    :config
+    (treemacs-load-theme "nerd-icons"))
+#+end_src
+*** ワークスペース管理
+#+begin_src emacs-lisp :tangle yes
+  (tab-bar-mode 1)
+  (setq tab-bar-new-tab-choice "*scratch*")
+  (setq tab-bar-show 1) 
+
+  ;; レイアウト関数
+  (defun my/coding-layout ()
+    "左にTreemacs、右上にコード、右下にeshell"
+    (interactive)
+    (delete-other-windows)
+    (when (require 'treemacs nil t)
+      (treemacs))
+    (other-window 1)
+    (eshell))
+
+  (defun my/document-layout ()
+    "ドキュメント用2ペインレイアウト"
+    (delete-other-windows)
+    (split-window-horizontally))
+
+  ;; レイアウト適用コマンド
+  (defun my/apply-layout ()
+    "プロジェクトタイプに基づいてレイアウトを適用"
+    (interactive)
+    (let ((type (completing-read "Layout type: " 
+                                '("coding" "document") 
+                                nil t)))
+      (pcase type
+        ("coding" (my/coding-layout))
+        ("document" (my/document-layout)))
+      ;; タブ名にタイプを反映
+      (when (bound-and-true-p tab-bar-mode)
+        (let ((project-name (if (project-current)
+                               (file-name-nondirectory 
+                                (directory-file-name 
+                                 (project-root (project-current))))
+                             "no-project")))
+          (tab-bar-rename-tab 
+           (format "%s [%s]" project-name type))))))
+
+  (global-set-key (kbd "C-c l") 'my/apply-layout)
+#+end_src
+** Tramp-mode
+NixOSなど、ANSIエスケープシーケンスを用いてシェルの出力に色をつけている場合がある。
+tramp-modeではこのエスケープシーケンスを正しく処理できない場合があるので、対応をいれる。
+
+また、Windows環境でEmacsを使っている場合、/ssh:だとtramp-modeがハングするので、デフォルトをsshxにしておく。
+#+begin_src emacs-lisp :tangle yes
+  (with-eval-after-load 'tramp
+        (setq tramp-shell-prompt-pattern
+      	  "\\(?:^\\|\r\\)[^]#$%>\n]*#?[]#$%>].* *\\(^[\\[[0-9;]*[a-zA-Z] *\\)*"))
+  (setq tramp-default-method "sshx")
+  #+end_src
 ** 開発環境
 *** エディタ設定
 コーディングスタイル統一のため。
@@ -487,19 +495,8 @@ smartparens。
     :custom
     (editorconfig-mode 1))
 #+end_src
-*** CommonLisp
-処理系のインストーラー/パッケージマネージャーの Roswell をインストールしておく。
-Windows かつ Scoop を利用している場合は =scoop install roswell= でインストール可能。
-処理系は SBCL を採用。
-=ros install sbcl= でインストールできる。
-#+begin_src emacs-lisp :tangle yes
-  (with-eval-after-load 'slime
-    (load (expand-file-name ".roswell/helper.el" (getenv "HOME"))))
-#+end_src
 *** 開発ツール
 #+begin_src emacs-lisp :tangle yes
-  (use-package package-lint
-    :defer t)
 #+end_src
 *** LSP
 現在入れている言語サーバーの一覧
@@ -509,52 +506,61 @@ Windows かつ Scoop を利用している場合は =scoop install roswell= で�
 - Markdown(marksman)
 **** LSP frontend
 #+begin_src emacs-lisp :tangle yes
-  (use-package eglot
-    :ensure nil
-    :hook (
-           (typescript-mode . eglot-ensure)
-           (scad-mode . eglot-ensure)
-           (markdown-mode . eglot-ensure))
-    :config
-    ;; for Deno and Node Project
-    ;; https://github.com/joaotavora/eglot/discussions/999
-    (defun deno-project-p ()
-      "Predicate for determining if the open project is a Deno one."
-      (when-let ((project (project-current))
-                  (root (project-root project)))
-        (file-exists-p (expand-file-name "deno.json" root))))
-    (eval-and-compile
-      (defclass eglot-deno (eglot-lsp-server) ()
-        :documentation "A custom class for deno lsp."))
-    (cl-defmethod eglot-initialization-options ((server eglot-deno))
-      "Passes through required deno initialization options"
-      (list :enable t
-            :lint t))
+    (use-package eglot
+      :ensure nil
+      :hook (
+             (typescript-mode . eglot-ensure)
+             (scad-mode . eglot-ensure)
+             (markdown-mode . eglot-ensure))
+      :config
+      ;; for Deno and Node Project
+      ;; https://github.com/joaotavora/eglot/discussions/999
+      (defun deno-project-p ()
+        "Predicate for determining if the open project is a Deno one."
+        (when-let ((project (project-current))
+                    (root (project-root project)))
+          (file-exists-p (expand-file-name "deno.json" root))))
+      (eval-and-compile
+        (defclass eglot-deno (eglot-lsp-server)
+  	()
+          :documentation "A custom class for deno lsp."))
+      (cl-defmethod eglot-initialization-options ((server eglot-deno))
+        "Passes through required deno initialization options"
+        (list :enable t
+              :lint t))
 
-    (defun es-server-program (_)
-      "Decide which server to use for ECMA Script based on project characteristics."
-      (if (deno-project-p)
-        '(eglot-deno "deno" "lsp")
-        '("typescript-language-server" "--stdio")))
+      (defun es-server-program (_)
+        "Decide which server to use for ECMA Script based on project characteristics."
+        (if (deno-project-p)
+          '(eglot-deno "deno" "lsp")
+          '("typescript-language-server" "--stdio")))
 
-    (add-to-list 'eglot-server-programs
-      '(scad-mode . ("openscad-lsp" "--stdio")))
-    (add-to-list 'eglot-server-programs
-      '((js-mode typescript-mode) . es-server-program))
-    (add-to-list 'eglot-server-programs
-      '(markdown-mode . ("marksman")))
-    :custom
-    (eglot-autoshutdown t)
-    (eglot-confirm-server-initiated-edits nil))
+      (add-to-list 'eglot-server-programs
+        '(scad-mode . ("openscad-lsp" "--stdio")))
+      (add-to-list 'eglot-server-programs
+        '((js-mode typescript-mode) . es-server-program))
+      (add-to-list 'eglot-server-programs
+        '(markdown-mode . ("marksman")))
+      :custom
+      (eglot-autoshutdown t)
+      (eglot-confirm-server-initiated-edits nil))
 
-  (add-hook 'emacs-lisp-mode-hook
-            (lambda ()
-              (add-hook 'completion-at-point-functions
-                       #'elisp-completion-at-point nil t)))
-  (add-hook 'org-mode-hook
-            (lambda ()
-              (add-hook 'completion-at-point-functions
-                       #'pcomplete-completions-at-point nil t)))
+    (add-hook 'emacs-lisp-mode-hook
+              (lambda ()
+                (add-hook 'completion-at-point-functions
+                         #'elisp-completion-at-point nil t)))
+    (add-hook 'org-mode-hook
+              (lambda ()
+                (add-hook 'completion-at-point-functions
+                         #'pcomplete-completions-at-point nil t)))
+#+end_src
+
+tramp-modeのときegrotがLanguage Serverを見つけられないという問題があります。
+そのためにパスを通しておきます。
+#+begin_src emacs-lisp :tangle yes
+  (with-eval-after-load "tramp"
+    (add-to-list 'tramp-remote-path "/run/current-system/sw/bin/deno")
+    (add-to-list 'tramp-remote-path "/run/current-system/sw/bin/typescript-language-server"))
 #+end_src
 **** 言語サーバー
 #+begin_src emacs-lisp :tangle yes
@@ -583,6 +589,7 @@ Windows かつ Scoop を利用している場合は =scoop install roswell= で�
     :bind
     ("C-x C-d" . dired-here)
     :config
+    (setq dired-kill-when-opening-new-dired-buffer t)
     (defun dired-here ()
       "Open dired in current directory."
       (interactive)
@@ -591,22 +598,16 @@ Windows かつ Scoop を利用している場合は =scoop install roswell= で�
     :hook
     (dired-mode . dired-hide-details-mode))
 
-  (use-package treemacs)
-
   (use-package nerd-icons)
   (use-package nerd-icons-dired
     :after (nerd-icons dired)
     :hook (dired-mode . nerd-icons-dired-mode))
 
-  (use-package treemacs-nerd-icons
-    :after (nerd-icons treemacs)
-    :config
-    (treemacs-load-theme "nerd-icons"))
+
 #+end_src
 ** ファイル編集
 *** grep した内容を一括置換
 #+begin_src emacs-lisp :tangle yes
-  (use-package ripgrep)
   (use-package wgrep)
 #+end_src
 ** ミニバッファー拡張
@@ -654,127 +655,21 @@ Emacs の補完システムはいくつかの層に分かれている。
     :custom
     (completion-styles '(orderless)))
 
-  (use-package consult
-    :custom
-    (consult-project-root-function
-      (lambda ()
-        (when-let* ((project (project-current))
-                     (root (car (project-roots project))))
-          root)))
-    (consult-ripgrep-args
-     "rg --null --line-buffered --color=never --max-columns=1000 --path-separator /
-    --smart-case --no-heading --line-number
-    --hidden --glob !.git/")
-    :config
-    (add-to-list 'consult-buffer-sources 'consult-buffer-source-ibuffer t)
-    :bind
-    ("C-c g" . consult-ripgrep)
-    ("C-x b" . consult-buffer))
+ (use-package consult
+  :custom
+  (consult-ripgrep-args
+   "rg --null --line-buffered --color=never --max-columns=1000 --path-separator /
+   --smart-case --no-heading --line-number
+   --hidden --glob !.git/")
+  :bind
+  ("C-c g" . consult-ripgrep)
+  ("C-x b" . consult-buffer)
+  :config
+  (define-key project-prefix-map "p" #'consult-project-buffer)
+  (define-key project-prefix-map "g" #'consult-ripgrep))
  #+end_src
 
-** コンテキストアクション
-補完システムは、特定の操作を行う際、その操作対象の候補を表示するものだった。
-それに対して、コンテキストアクションは操作対象を表示して、それに対してなんらかの操作を選択するものになる。
-例えばバッファを閉じたいとき、バッファを閉じるコマンドを押す→閉じるバッファを選択する、という流れになる。
-コンテキストアクションでは、現在開いているバッファに対する操作一覧を表示し、閉じる操作を選択する、という流れになる。
-
-#+begin_src emacs-lisp :tangle yes
-   (use-package embark
-     :bind
-     (("C-." . embark-act)
-      ("C-;" . embark-act)
-      ("C-h B" . embark-bindings)))
-
-   (use-package embark-consult
-     :after(embark consult)
-     :hook
-     (embark-collect-mode . consult-preview-at-point-mode))
-#+end_src
-** Org-mode設定
-*** 基本設定と表示
-基本的なディレクトリ構成と表示に関する設定です。
-#+begin_src emacs-lisp :tangle yes
-      (setq org-directory (expand-file-name "docs" (getenv "HOME")))
-      (defvar work-directory (expand-file-name "docs/" (getenv "HOME")))
-      (defvar journal-directory (concat work-directory "journal/"))
-
-      (setq org-hide-leading-stars t
-            org-hide-emphasis-markers nil
-            org-fontify-whole-heading-line t
-            org-startup-indented t
-            org-startup-folded 'content
-            org-indent-indentation-per-level 1
-            org-cycle-separator-lines 2)
-    (setq org-agenda-window-setup 'current-window)
-    (setq org-indirect-buffer-display 'current-window)
-    (setq user-full-name "rn matsumoto"
-          user-mail-address "rnm@nekraph.com")
-    (defface org-block-custom-face
-    '((t (:inherit org-block :line-height 0.7)))
-    "Custom face for org-mode code blocks with reduced line height")
-
-     #+end_src
-
-*** org-refile
-#+begin_src emacs-lisp :tangle yes
-    (setq org-outline-path-complete-in-steps nil)
-    (setq org-refile-use-outline-path 'file)
-
-  (defvar my-org-files
-    '(("inbox.org" . 1)
-      ("projects.org" . 2)
-      ("projects-t8.org" . 2)))
-
-  (defun set-my-refile-targets ()
-    (setq org-refile-targets
-          (mapcar (lambda (f)
-                    `(,(concat journal-directory (car f))
-                      :maxlevel . ,(cdr f)))
-                  my-org-files)))
-
-  (set-my-refile-targets)
-
-#+end_src
-*** HTML出力設定
-Webサイト生成のための設定です。
-#+begin_src emacs-lisp :tangle yes
-(defvar my/org-publish-dir "~/docs/published")
-
-(setq org-publish-project-alist
-  `(("org"
-      :base-directory "~/docs/articles"
-      :base-extension "org"
-      :publishing-directory ,my/org-publish-dir
-      :exclude "\\(private\\|static\\)/.*"
-      :publishing-function org-html-publish-to-html
-      :html-html5-fancy t
-      :html-head-include-default-style nil
-      :html-head-include-scripts nil
-      :html-head "<link rel=\"stylesheet\"
-                  href=\"/static/style.css\"
-                  type=\"text/css\"/>"
-      :html-preamble t
-      :html-preamble-format
-      (("en" "<a href=\"/index.html\">../home</a>"))
-      :html-postamble t
-      :html-postamble-format
-      (("en" "<%C>"))
-      :recursive t
-      :language "ja"
-      :html-validation-link nil
-      :with-author nil
-      :with-date nil
-      :time-stamp-file nil)
-
-     ("static"
-       :base-directory "~/docs/articles/static"
-       :base-extension "jpg\\|gif\\|png\\|css"
-       :publishing-directory ,(concat my/org-publish-dir "/static")
-       :publishing-function org-publish-attachment
-       :recursive t)
-     ("web/main" :components ("org" "static"))))
-#+end_src
-
+** コンテキスクション
 ** その他
 *** 履歴管理
 #+begin_src emacs-lisp :tangle yes
@@ -791,7 +686,8 @@ Webサイト生成のための設定です。
     (unless (file-exists-p desktop-dirname)
       (make-directory desktop-dirname t))
     :custom
-    (desktop-save t) 
+    (desktop-save t)
+    (desktop-restore-frames t)
     (desktop-path (list desktop-dirname))
     :config
     (desktop-save-mode 1))
@@ -813,8 +709,10 @@ Webサイト生成のための設定です。
 *** 自動挿入される設定は custom.el に記載する
 https://qiita.com/javacommons/items/87bebffc4183a48cf070
 #+begin_src emacs-lisp :tangle yes
-  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
-  (load custom-file 'noerror)
+  (setq custom-file "custom.el")
+  (condition-case nil
+      (load custom-file)
+      (error nil))
 #+end_src
 *** キャッシュ系ファイルの保存先
 #+begin_src emacs-lisp :tangle yes
@@ -835,24 +733,7 @@ https://qiita.com/javacommons/items/87bebffc4183a48cf070
   (setq create-lockfiles nil) 
 #+end_src 
 ** スクリプト
-*** .md -> .org convert
-#+begin_src emacs-lisp :tangle yes
-(defun my/convert-md-to-org ()
-  "Convert marked markdown files to org in dired."
-  (interactive)
-  (let ((files (dired-get-marked-files)))
-    (dolist (file files)
-      (when (string-match "\\.md$" file)
-        (let ((org-file (concat (file-name-sans-extension file) ".org")))
-          (message "Converting %s to %s..." file org-file)
-          (call-process "pandoc" nil nil nil
-                       "-f" "markdown"
-                       "-t" "org"
-                       file
-                       "-o" org-file)
-          (message "Converted %s to %s" file org-file))))))
-#+end_src
-** Footer
+*** Footer
 #+begin_src emacs-lisp :tangle yes
   (provide 'config)
 #+end_src

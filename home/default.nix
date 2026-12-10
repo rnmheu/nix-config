@@ -38,6 +38,8 @@
       alacritty
       alacritty-theme
       papirus-icon-theme
+      openscad-unstable
+      orca-slicer
     ]) ++ (lib.optionals (isWSL) [
       wl-clipboard
     ]);
@@ -81,7 +83,7 @@
     settings = {
       user = {
         email = "rnm@nekraph.com";
-        name = "rn matsumoto";
+        name = "Rina SAGAWA";
       };
       init.defaultBranch = "main";
     };
