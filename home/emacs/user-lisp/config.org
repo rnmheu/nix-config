@@ -119,7 +119,7 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
                       :family "HackGen35 Console NF"
                       :weight 'regular)
   ;; 行間設定
-  (setq-default line-spacing 0.41)
+  ;;(setq-default line-spacing 0.31)
   ;; ボールド・イタリック設定
   (set-face-attribute 'bold nil :weight 'bold)
   (set-face-attribute 'italic nil :slant 'italic)
