@@ -128,6 +128,8 @@
     (toggle-truncate-lines))
 (add-hook 'org-mode-hook 'my/org-settings)
 
+(unless standard-display-table
+  (setq standard-display-table (make-display-table)))
 (set-display-table-slot standard-display-table 'wrap ?\ )
 (set-display-table-slot standard-display-table 0 ?\ )
 
