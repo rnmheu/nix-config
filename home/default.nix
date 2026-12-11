@@ -3,7 +3,7 @@
 { config, lib, pkgs, ... } : {
   imports = [
     inputs.nixvim.homeModules.nixvim
-    ./alacritty.nix
+    ./alacritty
     ./zellij.nix
     ./zsh.nix
     ./nvim
