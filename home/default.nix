@@ -2,7 +2,6 @@
 
 { config, lib, pkgs, ... } : {
   imports = [
-    inputs.nixvim.homeModules.nixvim
     ./alacritty
     ./zellij.nix
     ./zsh.nix
@@ -29,19 +28,14 @@
       direnv
       claude-code
       go-task
-      skkDictionaries.l # for skkeleton
-      deno # for denops.vim
     ] ++ (lib.optionals (useDM) [
       firefox
       thunderbird
       chromium
       alacritty
-      alacritty-theme
       papirus-icon-theme
       openscad-unstable
       orca-slicer
-    ]) ++ (lib.optionals (isWSL) [
-      wl-clipboard
     ]);
 
     sessionVariables = {
@@ -116,7 +110,6 @@
     enable = useDM;
   };
   programs = {
-    nixvim.enable = true;
     ripgrep.enable = true;
     skim = {
       enable = true;
