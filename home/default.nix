@@ -27,6 +27,9 @@
       xclip
       direnv
       go-task
+      nil
+      go
+      gopls
     ] ++ (lib.optionals (hasGUI) [
       firefox
       thunderbird

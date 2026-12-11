@@ -148,10 +148,10 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
     :if (eq system-type 'windows-nt)
     :config
     ;; IMEのフォント設定
-    (setq tr-ime-font-face-name "UDEV Gothic 35NF")
+    (setq tr-ime-font-face-name "HackGen35 Console NF")
     (setq tr-ime-font-size-on-default nil)
     (setq tr-ime-font-size-on-scale 1.0)
-    (modify-all-frames-parameters '((ime-font . "UDEV Gothic 35NF-10")))
+    (modify-all-frames-parameters '((ime-font . "HackGen35 Console NF")))
     (setq font-use-system-font nil)  	    
     (setq w32-use-w32-font-dialog nil)
     ;; tr-imeを有効化
@@ -502,7 +502,9 @@ tramp-modeではこのエスケープシーケンスを正しく処理できな�
       :hook (
              (typescript-mode . eglot-ensure)
              (scad-mode . eglot-ensure)
-             (markdown-mode . eglot-ensure))
+             (markdown-mode . eglot-ensure)
+  	   (nix-mode . eglot-ensure)
+  	   (go-mode . eglot-ensure))
       :config
       ;; for Deno and Node Project
       ;; https://github.com/joaotavora/eglot/discussions/999
@@ -559,11 +561,13 @@ tramp-modeのときegrotがLanguage Serverを見つけられないという問�
     :mode "\\.tsx?\\'"
     :custom
     (typescript-indent-level 2))
-
   (use-package scad-mode
     :mode "\\.scad\\'")
-
   (use-package markdown-mode)
+  (use-package nix-mode
+    :mode "\\.nix\\'")
+  (use-package go-mode
+    :mode "\\.go\\'")
 #+end_src
 *** Gitツール
 #+begin_src emacs-lisp :tangle yes
