@@ -1,7 +1,7 @@
 { nixpkgs, inputs, username, catppuccin }:
 
 name:
-{ system, wsl ? false, useDM ? true}:
+{ system, wsl ? false, hasGUI ? true}:
 
 let
   isWSL = wsl;
@@ -30,7 +30,7 @@ in nixpkgs.lib.nixosSystem rec {
       home-manager.users.${username} = {
         imports = [
 	  (import ../home/default.nix {
-	    inherit inputs username useDM isWSL;
+	    inherit inputs username hasGUI isWSL;
           })
 	  catppuccin.homeModules.catppuccin
 	];
@@ -39,7 +39,7 @@ in nixpkgs.lib.nixosSystem rec {
 
     {
       config._module.args = {
-        inherit isWSL useDM inputs username;
+        inherit isWSL hasGUI inputs username;
 	currentSystem = system;
       };
     }

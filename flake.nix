@@ -24,19 +24,19 @@
     homeConfig = import ./home {
       inherit inputs username;
       isWSL = true;
-      useDM = false;
+      hasGUI = false;
       standalone = true;
     };
   in {
   
     nixosConfigurations.pingu = mkSystem "pingu" {
       system = "x86_64-linux";
-      useDM = true;
+      hasGUI = true;
     };
 
     nixosConfigurations.miffy = mkSystem "miffy" {
       system = "x86_64-linux";
-      useDM = false;
+      hasGUI = false;
     };
 
     nixosConfigurations.wsl = mkSystem "wsl" {

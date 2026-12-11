@@ -1,4 +1,4 @@
-{ useDM ? true, isWSL ? false, standalone ? false, inputs, username }:
+{ hasGUI ? true, isWSL ? false, standalone ? false, inputs, username }:
 
 { config, lib, pkgs, ... } : {
   imports = [
@@ -6,7 +6,7 @@
     ./zsh.nix
     ./nvim
     ./git
-  ] ++ (lib.optionals (useDM) [
+  ] ++ (lib.optionals (hasGUI) [
     ./emacs
     ./alacritty
   ]);
@@ -28,7 +28,7 @@
       direnv
       claude-code
       go-task
-    ] ++ (lib.optionals (useDM) [
+    ] ++ (lib.optionals (hasGUI) [
       firefox
       thunderbird
       chromium
@@ -44,7 +44,7 @@
       EDITOR = "nvim";
     };
     
-    file = (if (useDM) then {
+    file = (if (hasGUI) then {
       "wallpaper.png" = {
         target = "/Wallpaper/wallpaper.png";
 	      source = ./wallpaper/nix-wallpaper-nineish-solarized-light.png;
