@@ -26,7 +26,6 @@
       curl
       xclip
       direnv
-      claude-code
       go-task
     ] ++ (lib.optionals (hasGUI) [
       firefox
