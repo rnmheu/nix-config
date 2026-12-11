@@ -1,10 +1,9 @@
 { nixpkgs, inputs, username, catppuccin }:
 
 name:
-{ system, wsl ? false, hasGUI ? true}:
+{ system, isWSL ? false, hasGUI ? true}:
 
 let
-  isWSL = wsl;
   machineConfig = ../system/machines/${name}.nix;
   osConfig = ../system/nixos.nix;
 

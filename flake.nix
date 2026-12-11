@@ -23,7 +23,7 @@
     };
     homeConfig = import ./home {
       inherit inputs username;
-      isWSL = true;
+      isWSL = false;
       hasGUI = false;
       standalone = true;
     };
@@ -41,7 +41,7 @@
 
     nixosConfigurations.wsl = mkSystem "wsl" {
       system = "x86_64-linux";
-      wsl = true;
+      isWSL = true;
     };
 
     homeConfigurations.${username} = home-manager.lib.homeManagerConfiguration {
