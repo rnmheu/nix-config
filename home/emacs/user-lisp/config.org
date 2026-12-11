@@ -107,7 +107,7 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
 #+begin_src emacs-lisp :tangle yes
   ;; デフォルトフォント設定
   (set-face-attribute 'default nil
-                      :family " HackGen35 Console NF"
+                      :family "HackGen35 Console NF"
                       :weight 'regular
                       :height 100)
   ;; 固定幅フォント
@@ -143,7 +143,7 @@ config.org を修正したあと、すぐバイトコンパイルして再起動
 **** IME の設定
 通常時だと未確定時のフォント表示が MS Gothic になっており見栄えが悪い。
 
-#+begin_src emacs-lisp :tangle yes
+#+begin_src emacs-lisp :tangle no
   (use-package tr-ime
     :if (eq system-type 'windows-nt)
     :config
