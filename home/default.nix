@@ -2,12 +2,14 @@
 
 { config, lib, pkgs, ... } : {
   imports = [
-    ./alacritty
     ./zellij.nix
     ./zsh.nix
     ./nvim
+    ./git
+  ] ++ (lib.optionals (useDM) [
     ./emacs
-  ];
+    ./alacritty
+  ]);
 
   home = {
     inherit username;
@@ -17,11 +19,9 @@
     packages = with pkgs; [
       git
       gitui
-      emacs31
       zellij
       bat
       ripgrep
-      skim
       eza
       curl
       xclip
@@ -33,6 +33,8 @@
       thunderbird
       chromium
       alacritty
+      emacs31
+      obsidian
       papirus-icon-theme
       openscad-unstable
       orca-slicer
@@ -66,31 +68,10 @@
      };
   } else {});
 
-#  xdg.configFile = (if (!isWSL) then {
-#    "gtk-4.0/assets".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/assets";
-#    "gtk-4.0/gtk.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk.css";
-#    "gtk-4.0/gtk-dark.css".source = "${config.gtk.gtk4.theme.package}/share/themes/${config.gtk.gtk4.theme.name}/gtk-4.0/gtk-dark.css"; 
-#  } else {});
-
-  programs.git = {
-    enable = true;
-    settings = {
-      user = {
-        email = "rnm@nekraph.com";
-        name = "Rina SAGAWA";
-      };
-      init.defaultBranch = "main";
-    };
-  };
-
   programs.direnv = {
     enable = true;
     enableZshIntegration = true;
     nix-direnv.enable = true;
-  };
-
-  programs.bat = {
-    enable = true;
   };
 
   programs.eza = {
@@ -99,26 +80,7 @@
     icons = "auto";
   };
 
-  programs.firefox = {
-    enable = useDM;
-  };
-  programs.thunderbird = {
-    enable = useDM;
-  };
-
-  programs.obsidian = {
-    enable = useDM;
-  };
-  programs = {
-    ripgrep.enable = true;
-    skim = {
-      enable = true;
-      enableZshIntegration = true;
-      defaultCommand = "rg --files --hidden --follow --glob '!.git/*'";
-      fileWidgetCommand = "rg --files --hidden --follow --glob '!.git/*'";
-    };
-    home-manager.enable = true;
-  };
+ programs.home-manager.enable = true;
 
   # 非NixOS環境ではnix.gcが使えないため、systemdユーザータイマーで代替する
   systemd.user.services = lib.optionalAttrs standalone {
