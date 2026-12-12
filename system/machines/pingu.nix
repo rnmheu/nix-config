@@ -68,6 +68,9 @@
     layout = "us";
     variant = "";
   };
+  environment.xfce.excludePackages = with pkgs.xfce; [
+    xfce4-terminal
+  ];
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
